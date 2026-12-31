@@ -1,0 +1,158 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Evides Tarieven",
+        "description": "This integration scrapes the public Evides tariff page for the current drinking water tariffs (fixed annual charge, variable rate per m³ and water tax per m³). No account or API key is required."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Evides Tarieven is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Evides Tarieven settings",
+        "description": "Tariffs usually change only once a year (on 1 January), so a daily check is more than enough.",
+        "data": {
+          "scan_interval_hours": "Check interval (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "vastrecht": {
+        "name": "Fixed annual charge",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariff year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
+      },
+      "variabel_tarief": {
+        "name": "Variable rate per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariff year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
+      },
+      "belasting_leidingwater": {
+        "name": "Water tax per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariff year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
+      },
+      "totaal_per_m3": {
+        "name": "Total rate per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariff year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
+      },
+      "vastrecht_per_dag": {
+        "name": "Fixed charge per day",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariff year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
+      },
+      "laatst_gecontroleerd": {
+        "name": "Last checked"
+      }
+    }
+  },
+  "issues": {
+    "pagina_gewijzigd": {
+      "title": "Evides tariff page has changed",
+      "description": "The following tariffs could no longer be found on [the Evides tariff page]({url}): {ontbrekend}.\n\nEvides most likely changed the layout of the page. The affected sensors are unavailable until the integration is updated. Check HACS for a new version, or report it via the issue tracker. This notice disappears automatically once all tariffs are found again."
+    }
+  },
+  "exceptions": {
+    "fetch_failed": {
+      "message": "Could not fetch the Evides tariff page: {error}"
+    },
+    "only_future_tariffs": {
+      "message": "The Evides page only lists tariffs for future years ({years})."
+    },
+    "page_changed": {
+      "message": "The tariffs could not be read from the Evides page. Its layout has probably changed."
+    }
+  }
+}

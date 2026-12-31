@@ -10,6 +10,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
+    async_fire_time_changed,
 )
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
@@ -190,3 +191,93 @@ async def test_diagnostics(
     diag = await async_get_config_entry_diagnostics(hass, entry)
     assert diag["last_update_success"] is True
     assert diag["data"]["values"]["vastrecht"] == 101.05
+
+
+@pytest.mark.parametrize("online", [True, False])
+async def test_switches_at_new_year(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer,
+    twee_jaren_html: str,
+    online: bool,
+) -> None:
+    """2026 until midnight local time, 2027 right after, even when offline."""
+    freezer.move_to("2026-12-31 23:50:00+01:00")
+    aioclient_mock.get(TARIEVEN_URL, text=twee_jaren_html)
+    await _setup(hass)
+    events = async_capture_events(hass, EVENT_TARIEF_GEWIJZIGD)
+    if not online:
+        aioclient_mock.clear_requests()
+        aioclient_mock.get(TARIEVEN_URL, exc=TimeoutError())
+
+    freezer.move_to("2026-12-31 23:59:58+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert float(hass.states.get(VARIABEL).state) == 1.32
+    assert events == []
+
+    freezer.move_to("2027-01-01 00:00:06+01:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert float(hass.states.get(VASTRECHT).state) == 108.92
+    assert float(hass.states.get(VARIABEL).state) == 1.428
+    assert float(hass.states.get(TOTAAL).state) == pytest.approx(1.904)
+    assert hass.states.get(VARIABEL).attributes["jaar"] == 2027
+    assert len(events) == 1
+    assert events[0].data["jaar"] == 2027
+
+
+def _cache_120(jaar: int) -> dict:
+    """Cache as written by version 1.2.0, with next year's tariffs."""
+    return {
+        "version": 1,
+        "key": f"{DOMAIN}.abc",
+        "data": {
+            "values": {"vastrecht": 108.92, "variabel_tarief": 1.428, "belasting_leidingwater": 0.476},
+            "jaar": jaar,
+            "jaar_bron": "pagina",
+            "bron_url": TARIEVEN_URL,
+            "laatst_gecontroleerd": "2026-12-30T00:00:00+00:00",
+        },
+    }
+
+
+@pytest.mark.parametrize("online", [True, False])
+async def test_upgrade_with_future_tariffs_in_cache(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    hass_storage: dict,
+    twee_jaren_html: str,
+    online: bool,
+) -> None:
+    hass_storage[f"{DOMAIN}.abc"] = _cache_120(2027)
+    if online:
+        aioclient_mock.get(TARIEVEN_URL, text=twee_jaren_html)
+    else:
+        aioclient_mock.get(TARIEVEN_URL, exc=TimeoutError())
+    events = async_capture_events(hass, EVENT_TARIEF_GEWIJZIGD)
+    entry = MockConfigEntry(domain=DOMAIN, data={}, entry_id="abc")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert events == []
+    if online:
+        assert float(hass.states.get(VASTRECHT).state) == 101.05
+    else:
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_keeps_current_year_if_page_drops_it(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tarieven_html: str
+) -> None:
+    aioclient_mock.get(TARIEVEN_URL, text=tarieven_html)
+    entry = await _setup(hass)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(
+        TARIEVEN_URL,
+        text=tarieven_html.replace("Drinkwatertarieven 2026", "Drinkwatertarieven 2027")
+        .replace("€ 1,320", "€ 1,428"),
+    )
+    await _refresh(hass, entry)
+    assert float(hass.states.get(VARIABEL).state) == 1.32

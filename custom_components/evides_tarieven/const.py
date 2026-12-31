@@ -21,6 +21,13 @@ KEY_LAATST_GECONTROLEERD = "laatst_gecontroleerd"
 ATTR_JAAR = "jaar"
 ATTR_JAAR_BRON = "jaar_bron"
 ATTR_BRON_URL = "bron_url"
+# Every tariff year found on the page: {"2026": {...}, "2027": {...}}
+ATTR_JAREN = "jaren"
+
+# Values of ATTR_JAAR_BRON (slugs, translated in translations/*.json)
+JAAR_BRON_PAGINA = "pagina"
+JAAR_BRON_EERDER_JAAR = "eerder_jaar"
+JAAR_BRON_GESCHAT = "geschat"
 ATTR_LAATST_GECONTROLEERD = "laatst_gecontroleerd"
 
 CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"

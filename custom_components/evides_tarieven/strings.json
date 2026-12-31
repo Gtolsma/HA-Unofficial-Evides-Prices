@@ -2,21 +2,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Evides Tarieven toevoegen",
-        "description": "Deze integratie haalt de actuele drinkwatertarieven op van de publieke Evides-tarievenpagina (vastrecht, variabel tarief per m³ en belasting op leidingwater per m³). Er is geen account of API-sleutel nodig."
+        "title": "Add Evides Tarieven",
+        "description": "This integration scrapes the public Evides rate page for the current drinking water rates (fixed annual charge, variable rate per m³ and water tax per m³). No account or API key is required."
       }
     },
     "abort": {
-      "single_instance_allowed": "Evides Tarieven is al geconfigureerd."
+      "single_instance_allowed": "Evides Tarieven is already configured."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Evides Tarieven instellingen",
-        "description": "De tarieven wijzigen meestal maar één keer per jaar (op 1 januari), dus een dagelijkse controle is ruim voldoende.",
+        "title": "Evides Tarieven settings",
+        "description": "Rates usually change only once a year (on January 1), so a daily check is more than enough.",
         "data": {
-          "scan_interval_hours": "Controle-interval (uren)"
+          "scan_interval_hours": "Check interval (hours)"
         }
       }
     }
@@ -24,29 +24,135 @@
   "entity": {
     "sensor": {
       "vastrecht": {
-        "name": "Vastrecht"
+        "name": "Fixed annual charge",
+        "state_attributes": {
+          "jaar": {
+            "name": "Rate year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
       },
       "variabel_tarief": {
-        "name": "Variabel tarief per m³"
+        "name": "Variable rate per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Rate year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
       },
       "belasting_leidingwater": {
-        "name": "Belasting op leidingwater per m³"
+        "name": "Water tax per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Rate year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
       },
       "totaal_per_m3": {
-        "name": "Totaal tarief per m³"
+        "name": "Total rate per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Rate year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
       },
       "vastrecht_per_dag": {
-        "name": "Vastrecht per dag"
+        "name": "Fixed charge per day",
+        "state_attributes": {
+          "jaar": {
+            "name": "Rate year"
+          },
+          "jaar_bron": {
+            "name": "Year source",
+            "state": {
+              "pagina": "Evides page",
+              "eerder_jaar": "Earlier year",
+              "geschat": "Estimated"
+            }
+          },
+          "bron_url": {
+            "name": "Source URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Last checked"
+          }
+        }
       },
       "laatst_gecontroleerd": {
-        "name": "Laatst gecontroleerd"
+        "name": "Last checked"
       }
     }
   },
   "issues": {
     "pagina_gewijzigd": {
-      "title": "Evides-tarievenpagina is gewijzigd",
-      "description": "De volgende tarieven konden niet meer gevonden worden op [de Evides-tarievenpagina]({url}): {ontbrekend}.\n\nWaarschijnlijk heeft Evides de opmaak van de pagina aangepast. De betreffende sensoren staan op 'niet beschikbaar' totdat de integratie is bijgewerkt. Controleer of er een nieuwe versie in HACS staat, of meld het via de issue tracker. Deze melding verdwijnt vanzelf zodra alle tarieven weer gevonden worden."
+      "title": "Evides rate page has changed",
+      "description": "The following rates could no longer be found on [the Evides rate page]({url}): {ontbrekend}.\n\nEvides most likely changed the layout of the page. The affected sensors are unavailable until the integration is updated. Check HACS for a new version, or report it via the issue tracker. This notice disappears automatically once all rates are found again."
+    }
+  },
+  "exceptions": {
+    "fetch_failed": {
+      "message": "Could not fetch the Evides rate page: {error}"
+    },
+    "only_future_tariffs": {
+      "message": "The Evides page only lists rates for future years ({years})."
+    },
+    "page_changed": {
+      "message": "The rates could not be read from the Evides page. Its layout has probably changed."
     }
   }
 }

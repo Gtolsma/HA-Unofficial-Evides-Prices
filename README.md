@@ -1,5 +1,7 @@
 # Evides Tarieven voor Home Assistant
 
+[English](README.en.md) | Nederlands
+
 Onofficiële Home Assistant-integratie die de actuele drinkwatertarieven scrapet van de publieke Evides-pagina [www.evides.nl/service/tarieven](https://www.evides.nl/service/tarieven). Er is geen account, API-sleutel of officiële Evides-API voor nodig — die bestaat niet publiek, dus deze integratie leest de HTML-pagina rechtstreeks.
 
 ⚠️ **Dit is geen officiële Evides-integratie.** Evides kan de opmaak van hun website op elk moment wijzigen zonder aankondiging. Als dat gebeurt, kan het zijn dat deze integratie geen tarieven meer kan vinden — de betreffende sensoren worden dan `unavailable` in plaats van dat er foute waarden getoond worden, en je krijgt een melding onder **Instellingen → Reparaties**.
@@ -9,6 +11,10 @@ Onofficiële Home Assistant-integratie die de actuele drinkwatertarieven scrapet
 Elke 24 uur (instelbaar) haalt de integratie de tarievenpagina op en leest de tabel met drinkwatertarieven uit. Dit zijn tarieven die maar één keer per jaar wijzigen, dus een dagelijkse controle is ruim voldoende om een tariefwijziging snel te detecteren zonder de Evides-site onnodig te belasten.
 
 De laatst gevonden tarieven worden lokaal bewaard. Is evides.nl even onbereikbaar (storing, onderhoud, geen internet), dan blijven de sensoren gewoon de laatst bekende tarieven tonen — ook na een herstart van Home Assistant. Zo krijgt je Energiedashboard geen gaten in de kostenberekening.
+
+### Jaarwisseling
+
+Evides zet de tarieven van het volgende jaar al in december op de pagina, naast die van het lopende jaar. De integratie kijkt naar het jaar in de kop boven elke tabel en blijft de tarieven van het lopende jaar gebruiken. Direct na middernacht op 1 januari schakelt hij over.
 
 ## Sensoren
 
@@ -25,7 +31,7 @@ Na het toevoegen verschijnt er één apparaat "Evides Tarieven" met deze sensore
 
 De weergavenamen volgen de taal van je Home Assistant (in het Nederlands dus "Vastrecht", "Totaal tarief per m³", enz.). De entity-ID's worden door Home Assistant altijd uit de Engelse naam afgeleid. Had je de integratie al eerder geïnstalleerd, dan houden bestaande sensoren hun huidige entity-ID; je kunt ze zien of hernoemen via **Instellingen → Entiteiten**.
 
-De tariefsensoren hebben daarnaast de attributen `jaar` (het tariefjaar zoals gevonden op de pagina), `jaar_bron`, `bron_url` en `laatst_gecontroleerd`.
+De tariefsensoren hebben daarnaast de attributen `jaar` (het jaar waarvan de tarieven gebruikt worden), `jaar_bron` (`pagina`, `eerder_jaar` of `geschat`), `bron_url` en `laatst_gecontroleerd`.
 
 > BoL wordt door Evides alleen geheven tot 50.000 m³ per jaar; voor een huishouden maakt dat niet uit.
 
@@ -101,7 +107,7 @@ Vereist Home Assistant 2024.11 of nieuwer (het brand-icoon wordt vanaf 2026.3 ge
 
 ## Hoe de scraper werkt
 
-De pagina heeft geen bruikbare CSS-classes of id's op de tarieventabel, dus de integratie matcht op de Nederlandse rij-labels in de tabel ("Vastrecht", "Variabel tarief", "Belasting op Leidingwater" / "BoL") in plaats van op vaste HTML-selectors. Zie `custom_components/evides_tarieven/coordinator.py` voor de exacte parsing-logica.
+De pagina heeft geen bruikbare CSS-classes of id's op de tarieventabel, dus de integratie matcht op de Nederlandse rij-labels in de tabel ("Vastrecht", "Variabel tarief", "Belasting op Leidingwater" / "BoL") in plaats van op vaste HTML-selectors. Het jaar komt uit de kop erboven ("Drinkwatertarieven 2026"). Zie `custom_components/evides_tarieven/coordinator.py` voor de exacte parsing-logica.
 
 ## Ontwikkelen en testen
 
@@ -110,7 +116,7 @@ pip install -r requirements_test.txt
 pytest
 ```
 
-De tests draaien tegen een ingekorte kopie van de echte pagina (`tests/fixtures/tarieven_2026.html`). Verandert de Evides-pagina, werk dan ook deze fixture bij. Bij elke push draaien op GitHub ook `hassfest` (validatie van Home Assistant) en de HACS-validatie.
+De tests draaien tegen een ingekorte kopie van de echte pagina (`tests/fixtures/`). Verandert de Evides-pagina, werk dan ook deze fixtures bij. Bij elke push draaien op GitHub ook `hassfest` (validatie van Home Assistant) en de HACS-validatie.
 
 ## Logo / brand-icoon
 
@@ -120,8 +126,8 @@ De integratie heeft een eigen icoon (een blauwe waterdruppel — een eigen ontwe
 
 De versie staat op twee plekken en die moeten synchroon lopen:
 
-- `custom_components/evides_tarieven/manifest.json` → veld `"version"` (nu `1.2.0`).
-- Een **GitHub release/tag** met exact dezelfde naam (`1.1.0`, zonder `v`-prefix).
+- `custom_components/evides_tarieven/manifest.json` → veld `"version"` (nu `1.3.0`).
+- Een **GitHub release/tag** met exact dezelfde naam (`1.3.0`, zonder `v`-prefix).
 
 HACS bepaalt namelijk welke versie geïnstalleerd is aan de hand van GitHub-releases, niet aan de hand van de manifest alleen. Dus bij elke wijziging:
 
@@ -131,7 +137,7 @@ HACS bepaalt namelijk welke versie geïnstalleerd is aan de hand van GitHub-rele
 4. Commit, push, en maak op GitHub een nieuwe **release** met tag `X.Y.Z` (Releases → Draft a new release → tag = versienummer, geen `v`).
 5. HACS ziet de nieuwe release vanzelf en biedt hem als update aan.
 
-Huidige versie: **1.2.0** (gestart bij 1.0.0, "versie 1"). Zie `CHANGELOG.md` voor het overzicht per versie.
+Huidige versie: **1.3.0** (gestart bij 1.0.0, "versie 1"). Zie `CHANGELOG.md` voor het overzicht per versie.
 
 ## Licentie
 

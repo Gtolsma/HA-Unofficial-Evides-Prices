@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_track_time_change
 
 from .const import (
     CONF_SCAN_INTERVAL_HOURS,
@@ -33,6 +34,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: EvidesConfigEntry) -> bo
     entry.runtime_data = coordinator
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    # Local time, a few seconds past midnight.
+    entry.async_on_unload(
+        async_track_time_change(
+            hass, coordinator.async_check_new_year, hour=0, minute=0, second=5
+        )
+    )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
