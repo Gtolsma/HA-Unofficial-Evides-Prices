@@ -2,6 +2,21 @@
 
 Alle noemenswaardige wijzigingen aan deze integratie worden hier bijgehouden. De versienummers volgen [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`) en komen overeen met de `version` in `custom_components/evides_tarieven/manifest.json` en met de GitHub-release/tag.
 
+## [1.3.0] - 2026-12-31
+
+### Opgelost
+- Rond de jaarwisseling staan er twee jaren op de Evides-pagina, met het nieuwe jaar bovenaan. De integratie nam daardoor de tarieven van 2027 al in 2026 over. Elke tabel wordt nu gekoppeld aan het jaar in de kop erboven, en tarieven van een toekomstig jaar worden nooit gebruikt.
+- Te vroeg overgenomen tarieven die versie 1.2.0 lokaal had bewaard, worden na de update genegeerd.
+
+### Toegevoegd
+- Overschakelen naar het nieuwe jaar gebeurt direct na middernacht op 1 januari (lokale tijd), ongeacht het controle-interval. Staan de nieuwe tarieven al lokaal, dan werkt dat ook zonder internet.
+- Volledig Engels: Amerikaans (`en`) en Brits (`en-GB`), inclusief attribuutnamen en foutmeldingen. Engelse README in `README.en.md`.
+
+### Gewijzigd
+- `strings.json` bevat nu de Engelse brontekst en logmeldingen zijn in het Engels.
+- Het attribuut `jaar_bron` heeft nu vaste waarden: `pagina`, `eerder_jaar` (het huidige jaar staat nog niet op de pagina) of `geschat` (was: `geschat (huidig jaar)`).
+- Staan er meerdere tarieventabellen zonder jaartal op de pagina, dan volgt een reparatiemelding in plaats van een gok.
+
 ## [1.2.0] - 2026-09-29
 
 ### Toegevoegd

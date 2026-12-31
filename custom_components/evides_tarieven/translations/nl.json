@@ -24,19 +24,114 @@
   "entity": {
     "sensor": {
       "vastrecht": {
-        "name": "Vastrecht"
+        "name": "Vastrecht",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariefjaar"
+          },
+          "jaar_bron": {
+            "name": "Bron van het jaar",
+            "state": {
+              "pagina": "Evides-pagina",
+              "eerder_jaar": "Eerder jaar",
+              "geschat": "Geschat"
+            }
+          },
+          "bron_url": {
+            "name": "Bron-URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Laatst gecontroleerd"
+          }
+        }
       },
       "variabel_tarief": {
-        "name": "Variabel tarief per m³"
+        "name": "Variabel tarief per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariefjaar"
+          },
+          "jaar_bron": {
+            "name": "Bron van het jaar",
+            "state": {
+              "pagina": "Evides-pagina",
+              "eerder_jaar": "Eerder jaar",
+              "geschat": "Geschat"
+            }
+          },
+          "bron_url": {
+            "name": "Bron-URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Laatst gecontroleerd"
+          }
+        }
       },
       "belasting_leidingwater": {
-        "name": "Belasting op leidingwater per m³"
+        "name": "Belasting op leidingwater per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariefjaar"
+          },
+          "jaar_bron": {
+            "name": "Bron van het jaar",
+            "state": {
+              "pagina": "Evides-pagina",
+              "eerder_jaar": "Eerder jaar",
+              "geschat": "Geschat"
+            }
+          },
+          "bron_url": {
+            "name": "Bron-URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Laatst gecontroleerd"
+          }
+        }
       },
       "totaal_per_m3": {
-        "name": "Totaal tarief per m³"
+        "name": "Totaal tarief per m³",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariefjaar"
+          },
+          "jaar_bron": {
+            "name": "Bron van het jaar",
+            "state": {
+              "pagina": "Evides-pagina",
+              "eerder_jaar": "Eerder jaar",
+              "geschat": "Geschat"
+            }
+          },
+          "bron_url": {
+            "name": "Bron-URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Laatst gecontroleerd"
+          }
+        }
       },
       "vastrecht_per_dag": {
-        "name": "Vastrecht per dag"
+        "name": "Vastrecht per dag",
+        "state_attributes": {
+          "jaar": {
+            "name": "Tariefjaar"
+          },
+          "jaar_bron": {
+            "name": "Bron van het jaar",
+            "state": {
+              "pagina": "Evides-pagina",
+              "eerder_jaar": "Eerder jaar",
+              "geschat": "Geschat"
+            }
+          },
+          "bron_url": {
+            "name": "Bron-URL"
+          },
+          "laatst_gecontroleerd": {
+            "name": "Laatst gecontroleerd"
+          }
+        }
       },
       "laatst_gecontroleerd": {
         "name": "Laatst gecontroleerd"
@@ -47,6 +142,17 @@
     "pagina_gewijzigd": {
       "title": "Evides-tarievenpagina is gewijzigd",
       "description": "De volgende tarieven konden niet meer gevonden worden op [de Evides-tarievenpagina]({url}): {ontbrekend}.\n\nWaarschijnlijk heeft Evides de opmaak van de pagina aangepast. De betreffende sensoren staan op 'niet beschikbaar' totdat de integratie is bijgewerkt. Controleer of er een nieuwe versie in HACS staat, of meld het via de issue tracker. Deze melding verdwijnt vanzelf zodra alle tarieven weer gevonden worden."
+    }
+  },
+  "exceptions": {
+    "fetch_failed": {
+      "message": "Kon de Evides-tarievenpagina niet ophalen: {error}"
+    },
+    "only_future_tariffs": {
+      "message": "Op de Evides-pagina staan alleen tarieven van toekomstige jaren ({years})."
+    },
+    "page_changed": {
+      "message": "De tarieven konden niet van de Evides-pagina gelezen worden. Waarschijnlijk is de opmaak gewijzigd."
     }
   }
 }
